@@ -1,67 +1,42 @@
-"""Streamlit entrypoint for the OCAP-106 ISL chat app.
+"""ASGI entrypoint for the OCAP-106 ISL chat app on Streamlit Community Cloud.
 
-Runs the FastAPI app (in ``word-level-isl-dev/server/app.py``) in a background
-thread and embeds its web UI through Streamlit.
+Streamlit (>=1.53) auto-detects the ``app`` object below and serves it with its
+Starlette/ASGI backend. The existing FastAPI app from
+``word-level-isl-dev/server/app.py`` — the sign-recognition web UI, the 60-word
+ONNX model and the ``/api/*`` routes — is mounted at ``/isl`` on the *same
+origin and port* as Streamlit, so a browser can actually reach it. No
+``127.0.0.1`` iframe is involved.
 
-Run:
+The Streamlit page itself (served at ``/``) is ``streamlit_home.py``; it links
+to ``/isl/``. The app must be opened as a top-level page because browsers only
+grant camera access (``getUserMedia``) to a top-level document, not to a
+Streamlit component iframe.
+
+Run locally:
     streamlit run streamlit_app.py
-
-Notes:
-  * The sign recognition runs in the browser (MediaPipe + ONNX), so the camera
-    must be allowed in the browser tab that opens.
-  * Each browser window is one person: open .../?user=Shiva and .../?user=Friend.
-  * On Streamlit Community Cloud the embedded iframe points at localhost, which
-    the browser resolves to the user's machine — for true cloud hosting the API
-    routes would need proxying through Streamlit (a larger change). Locally this
-    runs the complete app unchanged.
+then open http://localhost:8501/isl/ (or use the link on the home page).
 """
 from __future__ import annotations
 
-import socket
 import sys
-import threading
-import time
 from pathlib import Path
 
 import streamlit as st
-import streamlit.components.v1 as components
-import uvicorn
+from starlette.routing import Mount
 
 # The application code lives in the word-level-isl-dev/ subdirectory.
-sys.path.insert(0, str(Path(__file__).resolve().parent / "word-level-isl-dev"))
+_APP_DIR = Path(__file__).resolve().parent / "word-level-isl-dev"
+if str(_APP_DIR) not in sys.path:
+    sys.path.insert(0, str(_APP_DIR))
 
-from server.app import app as fastapi_app  # noqa: E402
+from server.app import app as _isl_app  # noqa: E402
 
+try:  # Streamlit >= 1.6x exposes the App class at the top level.
+    App = st.App
+except AttributeError:  # pragma: no cover - older experimental API
+    from streamlit.starlette import App  # type: ignore[no-redef]
 
-def _free_port() -> int:
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-        s.bind(("127.0.0.1", 0))
-        return s.getsockname()[1]
-
-
-@st.cache_resource
-def _start_server() -> int:
-    port = _free_port()
-    config = uvicorn.Config(
-        fastapi_app,
-        host="127.0.0.1",
-        port=port,
-        log_level="warning",
-    )
-    server = uvicorn.Server(config)
-    threading.Thread(target=server.run, daemon=True).start()
-    # Give uvicorn a moment to bind before the iframe tries to load.
-    time.sleep(1.5)
-    return port
-
-
-st.set_page_config(page_title="ISL Chat", page_icon="✋", layout="wide")
-port = _start_server()
-
-st.title("ISL Chat — Shiva ↔ Friend")
-st.caption(
-    "Sign on the left, chat on the right. Open a second window as the other "
-    "person: add ?user=Shiva or ?user=Friend to the address bar."
-)
-
-components.iframe(f"http://127.0.0.1:{port}/", height=880, scrolling=True)
+# Streamlit runs the UI in streamlit_home.py at "/"; the ISL web app is served
+# under "/isl/" (its pages use relative URLs, so api/*, model/*, js/* all
+# resolve correctly under that prefix).
+app = st.App("streamlit_home.py", routes=[Mount("/isl", app=_isl_app)])
