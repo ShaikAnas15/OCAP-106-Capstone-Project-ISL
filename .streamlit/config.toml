@@ -1,0 +1,10 @@
+[server]
+headless = true
+# Enable Streamlit's experimental Starlette/ASGI server so the FastAPI app
+# mounted in streamlit_app.py (at /isl) is served on the same port as
+# Streamlit. This option is recognised by Streamlit 1.53-1.56; from 1.57 the
+# Starlette server is the default and an unknown-option warning is harmless.
+useStarlette = true
+
+[browser]
+gatherUsageStats = false
