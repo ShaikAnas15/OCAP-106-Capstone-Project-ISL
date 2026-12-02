@@ -79,6 +79,36 @@ small sampled JPEG frames of each sign are sent to Google for verification, usin
 Gemini API quota. Those frames are only sent when the key is configured, and the local
 classifier still returns an immediate result.
 
+## Expanding the vocabulary
+
+The app combines three recognisers so it can cover far more of Indian Sign Language than one
+word model:
+
+| Layer | What it covers | Where it runs |
+|---|---|---|
+| Word model | 60 signs today (`isl60`); all **262 INCLUDE signs** once `include_all` is trained | Browser (ONNX) |
+| Fingerspelling | ISL alphabet **A–Z**, so any word can be spelled out | Browser (`web/js/letters.js`) |
+| Gemini open vocabulary | Signs outside both, named freely when the local model is unsure | Server, only with `GEMINI_API_KEY` |
+
+**All INCLUDE signs.** `configs/include_all.yaml` lists every sign in INCLUDE that has videos
+(262; the split lists also name a `Days_and_Time/Second (Number)` folder that is not in the
+published zips). It keeps the `isl60` labels unchanged. Train it on Kaggle with
+[`notebooks/kaggle_train.ipynb`](notebooks/kaggle_train.ipynb) (GPU on, Internet on, about
+4,300 videos), then copy `results/include_all/web/include_all.onnx` and `include_all.json` into
+`web/model/`. The app loads `include_all` automatically when present and falls back to `isl60`.
+
+**Fingerspelling.** Choose **Fingerspell A–Z**, hold each letter steady (about half a second),
+and lower your hands to finish the word. To repeat a letter (the two Ls in HELLO), move the
+hand out of view between them. Spelled words join the sentence and are translated and sent
+like any other sign. The letter model is the MLP from `../backend/models/isl_model.joblib`,
+exported with `python scripts/export_letters.py`; `letters.js` is a direct port of
+`backend/recognition.py`'s features. It was trained on decoded dataset images, so expect
+lower accuracy on a live camera than its dataset score.
+
+**Gemini open vocabulary.** With `GEMINI_API_KEY` set, a sign the local model is unsure of is
+first checked against the known signs; if Gemini can't match it, `api/recognize-open` names it
+freely (answers below 60% confidence are ignored).
+
 ## Dataset and model metrics
 
 Trained on 60 signs from the [INCLUDE](https://zenodo.org/records/4010759) dataset, chosen

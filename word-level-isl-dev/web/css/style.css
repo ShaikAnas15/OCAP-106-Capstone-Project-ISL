@@ -50,7 +50,10 @@ a { color: var(--ink); text-underline-offset: 3px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 body[data-mode="word"] .mode-sentence,
-body[data-mode="sentence"] .mode-word { display: none !important; }
+body[data-mode="sentence"] .mode-word,
+body[data-mode="spell"] .mode-word,
+body[data-mode="spell"] .mode-not-spell,
+body:not([data-mode="spell"]) .mode-spell { display: none !important; }
 
 /* ---------- top bar ---------- */
 .bar {

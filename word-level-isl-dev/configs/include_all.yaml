@@ -1,0 +1,299 @@
+# INCLUDE (all signs): every sign with videos in the INCLUDE dataset (Sridhar et al.,
+# 2020; CC BY 4.0), using its official train/val/test split. Generated from AI4Bharat's
+# split lists. The lists also name a "Days_and_Time/Second (Number)" folder that is not
+# in the published zips, so 262 signs remain. Labels shared with isl60.yaml are kept
+# identical so the app's sentences still work.
+# Train on Kaggle: notebooks/kaggle_train.ipynb with CONFIG = configs/include_all.yaml.
+name: include_all
+
+signs:
+  - {label: "Loud", include: "Adjectives/1. loud"}
+  - {label: "Quiet", include: "Adjectives/2. quiet"}
+  - {label: "Happy", include: "Adjectives/3. happy"}
+  - {label: "Sad", include: "Adjectives/4. sad"}
+  - {label: "Beautiful", include: "Adjectives/5. Beautiful"}
+  - {label: "Ugly", include: "Adjectives/6. Ugly"}
+  - {label: "Deaf", include: "Adjectives/7. Deaf"}
+  - {label: "Blind", include: "Adjectives/8. Blind"}
+  - {label: "Nice", include: "Adjectives/9. Nice"}
+  - {label: "Mean", include: "Adjectives/10. Mean"}
+  - {label: "Rich", include: "Adjectives/11. rich"}
+  - {label: "Poor", include: "Adjectives/12. poor"}
+  - {label: "Thick", include: "Adjectives/13. thick"}
+  - {label: "Thin", include: "Adjectives/14. thin"}
+  - {label: "Expensive", include: "Adjectives/15. expensive"}
+  - {label: "Cheap", include: "Adjectives/16. cheap"}
+  - {label: "Flat", include: "Adjectives/17. flat"}
+  - {label: "Curved", include: "Adjectives/18. curved"}
+  - {label: "Male", include: "Adjectives/19. male"}
+  - {label: "Female", include: "Adjectives/20. female"}
+  - {label: "Tight", include: "Adjectives/21. tight"}
+  - {label: "Loose", include: "Adjectives/22. loose"}
+  - {label: "High", include: "Adjectives/23. high"}
+  - {label: "Low", include: "Adjectives/24. low"}
+  - {label: "Soft", include: "Adjectives/25. soft"}
+  - {label: "Hard", include: "Adjectives/26. hard"}
+  - {label: "Deep", include: "Adjectives/27. deep"}
+  - {label: "Shallow", include: "Adjectives/28. shallow"}
+  - {label: "Clean", include: "Adjectives/29. clean"}
+  - {label: "Dirty", include: "Adjectives/30. dirty"}
+  - {label: "Strong", include: "Adjectives/31. strong"}
+  - {label: "Weak", include: "Adjectives/32. weak"}
+  - {label: "Dead", include: "Adjectives/33. dead"}
+  - {label: "Alive", include: "Adjectives/34. alive"}
+  - {label: "Heavy", include: "Adjectives/35. heavy"}
+  - {label: "Light", include: "Adjectives/36. light"}
+  - {label: "Famous", include: "Adjectives/39. famous"}
+  - {label: "Long", include: "Adjectives/78. long"}
+  - {label: "Short", include: "Adjectives/79. short"}
+  - {label: "Tall", include: "Adjectives/80. tall"}
+  - {label: "Wide", include: "Adjectives/81. wide"}
+  - {label: "Narrow", include: "Adjectives/82. narrow"}
+  - {label: "Big large", include: "Adjectives/83. big large"}
+  - {label: "Small little", include: "Adjectives/84. small little"}
+  - {label: "Slow", include: "Adjectives/85. slow"}
+  - {label: "Fast", include: "Adjectives/86. fast"}
+  - {label: "Hot", include: "Adjectives/87. hot"}
+  - {label: "Cold", include: "Adjectives/88. cold"}
+  - {label: "Warm", include: "Adjectives/89. warm"}
+  - {label: "Cool", include: "Adjectives/90. cool"}
+  - {label: "New", include: "Adjectives/91. new"}
+  - {label: "Old", include: "Adjectives/92. old"}
+  - {label: "Young", include: "Adjectives/93. young"}
+  - {label: "Good", include: "Adjectives/94. good"}
+  - {label: "Bad", include: "Adjectives/95. bad"}
+  - {label: "Wet", include: "Adjectives/96. wet"}
+  - {label: "Dry", include: "Adjectives/97. dry"}
+  - {label: "Sick", include: "Adjectives/98. sick"}
+  - {label: "Healthy", include: "Adjectives/99. healthy"}
+  - {label: "Dog", include: "Animals/1. Dog"}
+  - {label: "Cat", include: "Animals/2. Cat"}
+  - {label: "Fish", include: "Animals/3. Fish"}
+  - {label: "Bird", include: "Animals/4. Bird"}
+  - {label: "Cow", include: "Animals/5. Cow"}
+  - {label: "Mouse", include: "Animals/6. Mouse"}
+  - {label: "Horse", include: "Animals/7. Horse"}
+  - {label: "Animal", include: "Animals/8. Animal"}
+  - {label: "Hat", include: "Clothes/37. Hat"}
+  - {label: "Dress", include: "Clothes/38. Dress"}
+  - {label: "Suit", include: "Clothes/39. Suit"}
+  - {label: "Skirt", include: "Clothes/40. Skirt"}
+  - {label: "Shirt", include: "Clothes/41. Shirt"}
+  - {label: "T-Shirt", include: "Clothes/42. T-Shirt"}
+  - {label: "Pant", include: "Clothes/43. Pant"}
+  - {label: "Shoes", include: "Clothes/44. Shoes"}
+  - {label: "Pocket", include: "Clothes/45. Pocket"}
+  - {label: "Clothing", include: "Clothes/46. Clothing"}
+  - {label: "Red", include: "Colours/47. Red"}
+  - {label: "Green", include: "Colours/48. Green"}
+  - {label: "Blue", include: "Colours/49. Blue"}
+  - {label: "Yellow", include: "Colours/50. Yellow"}
+  - {label: "Brown", include: "Colours/51. Brown"}
+  - {label: "Pink", include: "Colours/52. Pink"}
+  - {label: "Orange", include: "Colours/53. Orange"}
+  - {label: "Black", include: "Colours/54. Black"}
+  - {label: "White", include: "Colours/55. White"}
+  - {label: "Grey", include: "Colours/56. Grey"}
+  - {label: "Colour", include: "Colours/57. Colour"}
+  - {label: "Sunday", include: "Days_and_Time/66. Sunday"}
+  - {label: "Monday", include: "Days_and_Time/67. Monday"}
+  - {label: "Tuesday", include: "Days_and_Time/68. Tuesday"}
+  - {label: "Wednesday", include: "Days_and_Time/69. Wednesday"}
+  - {label: "Thursday", include: "Days_and_Time/70. Thursday"}
+  - {label: "Friday", include: "Days_and_Time/71. Friday"}
+  - {label: "Saturday", include: "Days_and_Time/72. Saturday"}
+  - {label: "Today", include: "Days_and_Time/73. Today"}
+  - {label: "Tomorrow", include: "Days_and_Time/74. Tomorrow"}
+  - {label: "Yesterday", include: "Days_and_Time/75. Yesterday"}
+  - {label: "Week", include: "Days_and_Time/76. Week"}
+  - {label: "Month", include: "Days_and_Time/77. Month"}
+  - {label: "Year", include: "Days_and_Time/78. Year"}
+  - {label: "Hour", include: "Days_and_Time/79. Hour"}
+  - {label: "Minute", include: "Days_and_Time/80. Minute"}
+  - {label: "Second", include: "Days_and_Time/81. Second"}
+  - {label: "Morning", include: "Days_and_Time/82. Morning"}
+  - {label: "Afternoon", include: "Days_and_Time/83. Afternoon"}
+  - {label: "Evening", include: "Days_and_Time/84. Evening"}
+  - {label: "Night", include: "Days_and_Time/85. Night"}
+  - {label: "Time", include: "Days_and_Time/86. Time"}
+  - {label: "Clock", include: "Electronics/51. Clock"}
+  - {label: "Lamp", include: "Electronics/52. Lamp"}
+  - {label: "Fan", include: "Electronics/53. Fan"}
+  - {label: "Cell phone", include: "Electronics/54. Cell phone"}
+  - {label: "Computer", include: "Electronics/55. Computer"}
+  - {label: "Laptop", include: "Electronics/56. Laptop"}
+  - {label: "Screen", include: "Electronics/57. Screen"}
+  - {label: "Camera", include: "Electronics/58. Camera"}
+  - {label: "Television", include: "Electronics/59. Television"}
+  - {label: "Radio", include: "Electronics/60. Radio"}
+  - {label: "Hello", include: "Greetings/48. Hello"}
+  - {label: "How are you", include: "Greetings/49. How are you"}
+  - {label: "Alright", include: "Greetings/50. Alright"}
+  - {label: "Good Morning", include: "Greetings/51. Good Morning"}
+  - {label: "Good afternoon", include: "Greetings/52. Good afternoon"}
+  - {label: "Good evening", include: "Greetings/53. Good evening"}
+  - {label: "Good night", include: "Greetings/54. Good night"}
+  - {label: "Thank you", include: "Greetings/55. Thank you"}
+  - {label: "Pleased", include: "Greetings/56. Pleased"}
+  - {label: "Table", include: "Home/24. Table"}
+  - {label: "Chair", include: "Home/25. Chair"}
+  - {label: "Bed", include: "Home/26. Bed"}
+  - {label: "Dream", include: "Home/27. Dream"}
+  - {label: "Window", include: "Home/28. Window"}
+  - {label: "Door", include: "Home/29. Door"}
+  - {label: "Bedroom", include: "Home/30. Bedroom"}
+  - {label: "Kitchen", include: "Home/31. Kitchen"}
+  - {label: "Bathroom", include: "Home/32. Bathroom"}
+  - {label: "Pencil", include: "Home/33. Pencil"}
+  - {label: "Pen", include: "Home/34. Pen"}
+  - {label: "Photograph", include: "Home/35. Photograph"}
+  - {label: "Soap", include: "Home/36. Soap"}
+  - {label: "Book", include: "Home/37. Book"}
+  - {label: "Page", include: "Home/38. Page"}
+  - {label: "Key", include: "Home/39. Key"}
+  - {label: "Paint", include: "Home/40. Paint"}
+  - {label: "Letter", include: "Home/41. Letter"}
+  - {label: "Paper", include: "Home/42. Paper"}
+  - {label: "Lock", include: "Home/43. Lock"}
+  - {label: "Telephone", include: "Home/44. Telephone"}
+  - {label: "Bag", include: "Home/45. Bag"}
+  - {label: "Box", include: "Home/46. Box"}
+  - {label: "Gift", include: "Home/47. Gift"}
+  - {label: "Card", include: "Home/48. Card"}
+  - {label: "Ring", include: "Home/49. Ring"}
+  - {label: "Tool", include: "Home/50. Tool"}
+  - {label: "Teacher", include: "Jobs/84. Teacher"}
+  - {label: "Student", include: "Jobs/85. Student"}
+  - {label: "Lawyer", include: "Jobs/86. Lawyer"}
+  - {label: "Doctor", include: "Jobs/87. Doctor"}
+  - {label: "Patient", include: "Jobs/88. Patient"}
+  - {label: "Waiter", include: "Jobs/89. Waiter"}
+  - {label: "Secretary", include: "Jobs/90. Secretary"}
+  - {label: "Priest", include: "Jobs/91. Priest"}
+  - {label: "Police", include: "Jobs/92. Police"}
+  - {label: "Soldier", include: "Jobs/93. Soldier"}
+  - {label: "Artist", include: "Jobs/94. Artist"}
+  - {label: "Author", include: "Jobs/95. Author"}
+  - {label: "Manager", include: "Jobs/96. Manager"}
+  - {label: "Reporter", include: "Jobs/97. Reporter"}
+  - {label: "Actor", include: "Jobs/98. Actor"}
+  - {label: "Job", include: "Jobs/99. Job"}
+  - {label: "Train", include: "Means_of_Transportation/9. Train"}
+  - {label: "Plane", include: "Means_of_Transportation/10. Plane"}
+  - {label: "Car", include: "Means_of_Transportation/11. Car"}
+  - {label: "Truck", include: "Means_of_Transportation/12. Truck"}
+  - {label: "Bicycle", include: "Means_of_Transportation/13. Bicycle"}
+  - {label: "Bus", include: "Means_of_Transportation/14. Bus"}
+  - {label: "Boat", include: "Means_of_Transportation/15. Boat"}
+  - {label: "Train ticket", include: "Means_of_Transportation/16. train ticket"}
+  - {label: "Transportation", include: "Means_of_Transportation/17. Transportation"}
+  - {label: "Son", include: "People/58. Son"}
+  - {label: "Daughter", include: "People/59. Daughter"}
+  - {label: "Mother", include: "People/60. Mother"}
+  - {label: "Father", include: "People/61. Father"}
+  - {label: "Parent", include: "People/62. Parent"}
+  - {label: "Baby", include: "People/63. Baby"}
+  - {label: "Man", include: "People/64. Man"}
+  - {label: "Woman", include: "People/65. Woman"}
+  - {label: "Brother", include: "People/66. Brother"}
+  - {label: "Sister", include: "People/67. Sister"}
+  - {label: "Family", include: "People/68. Family"}
+  - {label: "Grandfather", include: "People/69. Grandfather"}
+  - {label: "Grandmother", include: "People/70. Grandmother"}
+  - {label: "Husband", include: "People/71. Husband"}
+  - {label: "Wife", include: "People/72. Wife"}
+  - {label: "King", include: "People/73. King"}
+  - {label: "Queen", include: "People/74. Queen"}
+  - {label: "President", include: "People/75. President"}
+  - {label: "Neighbour", include: "People/76. Neighbour"}
+  - {label: "Boy", include: "People/77. Boy"}
+  - {label: "Girl", include: "People/78. Girl"}
+  - {label: "Child", include: "People/79. Child"}
+  - {label: "Adult", include: "People/80. Adult"}
+  - {label: "Friend", include: "People/81. Friend"}
+  - {label: "Player", include: "People/82. Player"}
+  - {label: "Crowd", include: "People/83. Crowd"}
+  - {label: "City", include: "Places/18. City"}
+  - {label: "House", include: "Places/19. House"}
+  - {label: "Street or Road", include: "Places/20. Street or Road"}
+  - {label: "Train Station", include: "Places/21. Train Station"}
+  - {label: "Restaurant", include: "Places/22. Restaurant"}
+  - {label: "Court", include: "Places/23. Court"}
+  - {label: "School", include: "Places/24. School"}
+  - {label: "Office", include: "Places/25. Office"}
+  - {label: "University", include: "Places/26. University"}
+  - {label: "Park", include: "Places/27. Park"}
+  - {label: "Store or Shop", include: "Places/28. Store or Shop"}
+  - {label: "Library", include: "Places/29. Library"}
+  - {label: "Hospital", include: "Places/30. Hospital"}
+  - {label: "Temple", include: "Places/31. Temple"}
+  - {label: "Market", include: "Places/32. Market"}
+  - {label: "India", include: "Places/33. India"}
+  - {label: "Ground", include: "Places/34. Ground"}
+  - {label: "Bank", include: "Places/35. Bank"}
+  - {label: "Location", include: "Places/36. Location"}
+  - {label: "I", include: "Pronouns/40. I"}
+  - {label: "You", include: "Pronouns/41. you"}
+  - {label: "He", include: "Pronouns/42. he"}
+  - {label: "She", include: "Pronouns/43. she"}
+  - {label: "It", include: "Pronouns/44. it"}
+  - {label: "We", include: "Pronouns/45. we"}
+  - {label: "You (plural)", include: "Pronouns/46. you (plural)"}
+  - {label: "They", include: "Pronouns/47. they"}
+  - {label: "Ex. Monsoon", include: "Seasons/Ex. Monsoon"}
+  - {label: "Summer", include: "Seasons/61. Summer"}
+  - {label: "Spring", include: "Seasons/62. Spring"}
+  - {label: "Winter", include: "Seasons/63. Winter"}
+  - {label: "Fall", include: "Seasons/64. Fall"}
+  - {label: "Season", include: "Seasons/65. Season"}
+  - {label: "Religion", include: "Society/1. Religion"}
+  - {label: "Death", include: "Society/2. Death"}
+  - {label: "Medicine", include: "Society/3. Medicine"}
+  - {label: "Money", include: "Society/4. Money"}
+  - {label: "Bill", include: "Society/5. Bill"}
+  - {label: "Marriage", include: "Society/6. Marriage"}
+  - {label: "Team", include: "Society/7. Team"}
+  - {label: "Race (ethnicity)", include: "Society/8. Race (ethnicity)"}
+  - {label: "Technology", include: "Society/9. Technology"}
+  - {label: "Energy", include: "Society/10. Energy"}
+  - {label: "War", include: "Society/11. War"}
+  - {label: "Peace", include: "Society/12. Peace"}
+  - {label: "Attack", include: "Society/13. Attack"}
+  - {label: "Election", include: "Society/14. Election"}
+  - {label: "Newspaper", include: "Society/15. Newspaper"}
+  - {label: "Gun", include: "Society/16. Gun"}
+  - {label: "Sport", include: "Society/17. Sport"}
+  - {label: "Exercise", include: "Society/18. Exercise"}
+  - {label: "Ball", include: "Society/19. Ball"}
+  - {label: "Price", include: "Society/20. Price"}
+  - {label: "Sign", include: "Society/21. Sign"}
+  - {label: "Science", include: "Society/22. Science"}
+  - {label: "God", include: "Society/23. God"}
+
+data:
+  include_root: data/include
+  processed_dir: data/processed/include_all
+  split: official
+  split_lists: include
+  seq_len: 65
+  fps: null
+  val_from_train: 0.15   # 16 signs have no official val videos
+
+augment:
+  enabled: true
+  target_per_class: 60
+
+model:
+  hidden_size: 320
+  num_layers: 2
+  dropout: 0.5
+
+train:
+  seed: 42
+  batch_size: 64
+  lr: 0.001
+  weight_decay: 0.01
+  max_epochs: 200
+  lr_factor: 0.5
+  lr_patience: 5
+  early_stop_patience: 15

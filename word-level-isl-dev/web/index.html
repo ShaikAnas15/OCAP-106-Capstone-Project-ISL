@@ -21,6 +21,7 @@
       <div class="segmented" role="radiogroup" aria-label="Mode">
         <label><input type="radio" name="mode" value="sentence" checked><span>Sentences</span></label>
         <label><input type="radio" name="mode" value="word"><span>Single signs</span></label>
+        <label title="Spell any word letter by letter with the ISL alphabet"><input type="radio" name="mode" value="spell"><span>Fingerspell A–Z</span></label>
       </div>
       <label class="visually-hidden" for="camera-select">Camera</label>
       <select class="select" id="camera-select" disabled>
@@ -53,7 +54,7 @@
 
     <section class="band" aria-labelledby="band-label">
       <div class="band-head">
-        <h2 id="band-label"><span class="mode-sentence">Signs recognised</span><span class="mode-word">Last sign</span></h2>
+        <h2 id="band-label"><span class="mode-sentence mode-not-spell">Signs recognised</span><span class="mode-word">Last sign</span><span class="mode-spell">Words spelled</span></h2>
         <p class="countdown num mode-sentence" id="countdown"></p>
         <p class="llm-label" id="llm-label"></p>
       </div>

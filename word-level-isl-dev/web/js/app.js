@@ -1,12 +1,17 @@
 import { alignSentence } from "./align.js";
 import { Classifier } from "./classifier.js";
 import { POSE_INDICES, frameFeatures } from "./features.js";
+import { LetterClassifier, Speller } from "./letters.js";
 import { DEFAULT_HAND_SEGMENTER, HandSegmenter } from "./segmenter.js";
 import { HandTrace } from "./trace.js";
 import { Tracker, drawLandmarks } from "./vision.js";
 
 const SAMPLE_URL = "samples/good-morning-we-alright.webm";
 const ALT_MIN = 0.05; // show a runner-up guess on a tile from this probability
+// Word models, best first. include_all (every INCLUDE sign) is trained with
+// notebooks/kaggle_train.ipynb; the app uses it as soon as its files are in web/model/.
+const WORD_MODELS = ["model/include_all", "model/isl60"];
+const OPEN_MIN_CONFIDENCE = 0.6; // Gemini open-vocabulary answers below this are ignored
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -80,6 +85,8 @@ let settings = loadSettings();
 // ---------- state ----------
 let tracker = null;
 let classifier = null;
+let letterClassifier = null; // A–Z fingerspelling; null if letters.json didn't load
+let speller = null;
 let segmenter = makeSegmenter();
 const trace = new HandTrace($("trace"), { raisedAt: -DEFAULT_HAND_SEGMENTER.raiseOn });
 let stream = null;
@@ -109,6 +116,9 @@ const visionContext = visionCanvas.getContext("2d");
  */
 let band = { signs: [], translation: null, translating: false, lastSignAt: 0, word: null };
 
+/** Sentences and Fingerspell both build a sentence in the band; Single signs doesn't. */
+const buildsSentence = () => mode !== "word";
+
 function makeSegmenter() {
   return new HandSegmenter({ fps: settings.fps, pause: settings.holdSeconds });
 }
@@ -125,7 +135,7 @@ function finishAICheck(key) {
   else aiPendingByGeneration.delete(key);
   if (translateAfterAI === key) {
     translateAfterAI = null;
-    if (key === currentAIGeneration() && mode === "sentence" && band.signs.length && !band.translation) {
+    if (key === currentAIGeneration() && buildsSentence() && band.signs.length && !band.translation) {
       translateSentence();
     }
   }
@@ -135,7 +145,7 @@ function finishAICheck(key) {
 async function init() {
   renderBand();
   try {
-    [tracker, classifier] = await Promise.all([Tracker.load(), Classifier.load()]);
+    [tracker, classifier] = await Promise.all([Tracker.load(), loadWordModel()]);
   } catch (err) {
     console.error(err);
     el.viewport.querySelector(".empty").classList.add("empty-error");
@@ -148,7 +158,18 @@ async function init() {
     "The local model runs in this tab. If Gemini is configured, a few sign frames are sent to Google for visual verification.");
   for (const c of [el.camera, el.sample, el.fileInput]) c.disabled = false;
   el.fileLabel.removeAttribute("aria-disabled");
-  el.factModel.textContent = `${classifier.labels.length} signs, BiLSTM with attention`;
+  try {
+    letterClassifier = await LetterClassifier.load();
+    speller = new Speller(letterClassifier);
+  } catch (err) {
+    console.warn("Fingerspelling model didn't load; Fingerspell mode is off.", err);
+    const spell = document.querySelector('input[name="mode"][value="spell"]');
+    if (spell) {
+      spell.disabled = true;
+      spell.parentElement.title = "The A–Z letter model didn't load.";
+    }
+  }
+  el.factModel.textContent = modelSummary();
   if (classifier.test) {
     el.factTest.textContent = `${(classifier.test.accuracy * 100).toFixed(1)}% on ${classifier.test.samples} videos`;
   }
@@ -156,6 +177,27 @@ async function init() {
   listCameras(); // shows names right away if camera permission was granted before
   checkLLM();
   requestAnimationFrame(tick);
+}
+
+/** Load the largest word model that is present in web/model/. */
+async function loadWordModel() {
+  for (const base of WORD_MODELS) {
+    let present = false;
+    try {
+      const res = await fetch(`${base}.json`, { method: "HEAD", cache: "no-store" });
+      present = res.ok && (res.headers.get("content-type") ?? "").includes("json");
+    } catch {
+      /* try the next one */
+    }
+    if (present) return Classifier.load(base);
+  }
+  return Classifier.load(WORD_MODELS.at(-1)); // reports the real error if nothing loads
+}
+
+function modelSummary(ms = null) {
+  const words = `${classifier.labels.length} signs`;
+  const letters = letterClassifier ? ` + ${letterClassifier.labels.length} letters` : "";
+  return ms === null ? `${words}${letters}, BiLSTM with attention` : `${words}${letters}, ${ms.toFixed(0)} ms per sign`;
 }
 
 async function checkLLM() {
@@ -180,13 +222,17 @@ async function checkLLM() {
 }
 
 function renderSignList() {
-  el.signCount.textContent = String(classifier.labels.length);
+  const letterCount = letterClassifier?.labels.length ?? 0;
+  el.signCount.textContent = letterCount
+    ? `${classifier.labels.length} + ${letterCount} letters`
+    : String(classifier.labels.length);
   const groups = new Map();
   classifier.labels.forEach((label, i) => {
     const cat = classifier.categories[i];
     if (!groups.has(cat)) groups.set(cat, []);
     groups.get(cat).push(label);
   });
+  if (letterCount) groups.set("Fingerspelling (A–Z)", letterClassifier.labels);
   el.signGroups.replaceChildren(
     ...[...groups].map(([cat, labels]) => {
       const div = document.createElement("div");
@@ -340,9 +386,14 @@ async function openVideo(source) {
   analysing = false;
   const segment = segmenter.flush(); // the clip may end mid-sign
   trace.end();
-  if (segment) await classify(segment, visionFramesForSegment(v.currentTime, segment.length));
+  if (mode === "spell") {
+    const word = speller?.finishWord(); // the clip may end mid-word
+    if (word) recordSpelledWord(word);
+  } else if (segment) {
+    await classify(segment, visionFramesForSegment(v.currentTime, segment.length));
+  }
   setStatus("Finished. Try it with the camera next.");
-  if (mode === "sentence" && band.signs.length && !band.translation) {
+  if (buildsSentence() && band.signs.length && !band.translation) {
     const key = currentAIGeneration();
     if (pendingAI(key)) translateAfterAI = key;
     else translateSentence();
@@ -368,6 +419,7 @@ function stopSource() {
   el.camera.textContent = "Turn on camera";
   el.camera.setAttribute("aria-pressed", "false");
   segmenter.reset();
+  speller?.reset();
   visionFrameHistory = [];
   lastVisionFrameAt = -Infinity;
   trace.reset();
@@ -393,7 +445,8 @@ function tick(now) {
     processFrame(now);
   }
 
-  const waiting = mode === "sentence" && band.signs.length && !band.translation && !band.translating && !segmenter.active;
+  const busy = mode === "spell" ? Boolean(speller?.active) : segmenter.active;
+  const waiting = buildsSentence() && band.signs.length && !band.translation && !band.translating && !busy;
   const left = settings.pauseSeconds - (now - band.lastSignAt) / 1000;
   const checking = pendingAI();
   el.countdown.textContent = checking
@@ -419,7 +472,9 @@ function processFrame(now, t = now / 1000) {
   const pose12 = detection.pose ? POSE_INDICES.map((i) => [detection.pose[i].x, detection.pose[i].y]) : null;
   const segment = segmenter.push(frameFeatures(detection.pose, detection.hands), pose12);
   trace.push(t, pose12 && segmenter.height !== null ? -segmenter.height : null, segmenter.active);
-  if (!analysing) {
+  if (mode === "spell") {
+    spellFrame(detection.hands, v.videoWidth && v.videoHeight ? v.videoWidth / v.videoHeight : 4 / 3, t);
+  } else if (!analysing) {
     if (segmenter.active) setStatus("Signing", "signing");
     else if (el.status.dataset.tone !== "unsure") setStatus(pose12 ? "Raise a hand to sign" : "Step back so your shoulders are in view");
   }
@@ -432,9 +487,53 @@ function processFrame(now, t = now / 1000) {
       ? `${tracker.delegate}, reading the video at ${settings.fps} frames/s`
       : `${tracker.delegate}, ${processedTimes.length} frames/s`;
   }
-  return segment
+  // In Fingerspell mode letters come from spellFrame; the word model stays idle.
+  return segment && mode !== "spell"
     ? classify(segment, visionFramesForSegment(t, segment.length))
     : Promise.resolve();
+}
+
+// ---------- fingerspelling ----------
+function spellFrame(hands, aspect, t) {
+  if (!speller) return;
+  const { letter, word } = speller.push(hands, aspect, t);
+  if (letter) {
+    if (band.translation) startNewSentence();
+    trace.label(letter.letter, true);
+    flashSign(letter.letter);
+    renderBand();
+  }
+  if (word) recordSpelledWord(word);
+  if (analysing) return;
+  const cur = speller.current;
+  if (speller.active || cur) {
+    const so = speller.active ? `Spelling ${speller.word.split("").join(" ")}` : "Spelling";
+    setStatus(cur ? `${so} · ${cur.label} ${pct(cur.prob)}` : `${so} · drop your hands to finish the word`, "signing");
+  } else {
+    setStatus(hands.length ? "Hold each letter steady" : "Raise a hand and spell a word, letter by letter");
+  }
+}
+
+function recordSpelledWord({ word, prob }) {
+  if (band.translation) startNewSentence();
+  const sign = {
+    id: ++nextSignId,
+    order: nextSignId,
+    generation: sentenceGeneration,
+    inputGeneration,
+    mode,
+    label: word,
+    ranked: [{ label: word, prob }],
+    acceptedLocally: true,
+    source: "fingerspelling",
+  };
+  recordSentenceSign(sign);
+  addHistory(word, `spelled, ${pct(prob)} sure`);
+}
+
+function startNewSentence() {
+  band = { signs: [], translation: null, translating: false, lastSignAt: 0, word: null };
+  sentenceGeneration++;
 }
 
 function rememberVisionFrame(video, time) {
@@ -487,7 +586,7 @@ async function classify(frames, visualFrames = []) {
   const { ranked, ms } = await classifier.predict(frames);
   if (inputAtStart !== inputGeneration || modeAtStart !== mode) return;
   lastInferenceMs = ms;
-  el.factModel.textContent = `${classifier.labels.length} signs, ${ms.toFixed(0)} ms per sign`;
+  el.factModel.textContent = modelSummary(ms);
   const top = ranked[0];
   const confident = top.prob >= settings.minConfidence;
   trace.label(confident ? gloss(top.label) : `unsure (${pct(top.prob)})`, confident);
@@ -562,37 +661,72 @@ async function verifySignWithGemini(sign, frames) {
     const result = await response.json();
     const confidence = Number(result.confidence);
     if (result.label === "Unknown" || confidence < 0.7) {
+      // The local model wasn't sure either: the sign may be outside the trained
+      // vocabulary, so ask Gemini to name it freely.
+      if (!sign.acceptedLocally && (await recognizeOpenSign(sign, frames, generationKey))) return;
       setVisionFeedback("Gemini couldn't confirm this sign; keeping the local result.", generationKey, "off");
       return;
     }
 
-    const corrected = {
-      ...sign,
-      label: result.label,
-      ranked: [
-        { label: result.label, prob: confidence },
-        ...sign.ranked.filter((guess) => guess.label !== result.label).slice(0, 2),
-      ],
-      source: "Gemini",
-      acceptedLocally: true,
-    };
-    if (sign.inputGeneration !== inputGeneration || sign.generation !== sentenceGeneration) return;
-
-    if (sign.mode === "word") {
-      if (currentWordSignId !== sign.id) return;
-      band.word = corrected.ranked;
-      renderBand();
-    } else {
-      const exists = band.signs.some((item) => item.id === sign.id);
-      if (exists || !sign.acceptedLocally) recordSentenceSign(corrected);
-    }
+    applyGeminiLabel(sign, result.label, confidence, "Gemini");
     setVisionFeedback(`Gemini identified ${result.label} (${pct(confidence)}).`, generationKey);
-    flashSign(corrected.label);
   } catch (error) {
     console.warn("Gemini visual check failed; keeping the local prediction.", error);
     setVisionFeedback(`Gemini check failed: ${error.message}`, generationKey, "off");
   } finally {
     finishAICheck(generationKey);
+  }
+}
+
+/** Put Gemini's label on a sign (replacing the local guess in the band). */
+function applyGeminiLabel(sign, label, confidence, source) {
+  if (sign.inputGeneration !== inputGeneration || sign.generation !== sentenceGeneration) return false;
+  const corrected = {
+    ...sign,
+    label,
+    ranked: [
+      { label, prob: confidence },
+      ...sign.ranked.filter((guess) => guess.label !== label).slice(0, 2),
+    ],
+    source,
+    acceptedLocally: true,
+  };
+  if (sign.mode === "word") {
+    if (currentWordSignId !== sign.id) return false;
+    band.word = corrected.ranked;
+    renderBand();
+  } else {
+    const exists = band.signs.some((item) => item.id === sign.id);
+    if (exists || !sign.acceptedLocally) recordSentenceSign(corrected);
+  }
+  flashSign(label);
+  return true;
+}
+
+/**
+ * Open-vocabulary fallback: Gemini names the sign without a fixed list, so signs
+ * outside the trained vocabulary still come through. Returns true if it was used.
+ */
+async function recognizeOpenSign(sign, frames, generationKey) {
+  try {
+    const response = await fetch("api/recognize-open", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ frames }),
+    });
+    if (!response.ok) return false;
+    const result = await response.json();
+    const text = String(result.text ?? "").trim();
+    const confidence = Number(result.confidence);
+    if (!text || /^unknown$/i.test(text) || !(confidence >= OPEN_MIN_CONFIDENCE)) return false;
+    const label = text[0].toUpperCase() + text.slice(1);
+    if (!applyGeminiLabel(sign, label, confidence, "Gemini (open vocabulary)")) return false;
+    if (sign.mode === "word") addHistory(gloss(label), `Gemini, ${pct(confidence)} sure`);
+    setVisionFeedback(`Not in the trained signs; Gemini read it as ${label} (${pct(confidence)}).`, generationKey);
+    return true;
+  } catch (error) {
+    console.warn("Gemini open-vocabulary check failed.", error);
+    return false;
   }
 }
 
@@ -649,6 +783,9 @@ function renderBand() {
     alternatives: s.ranked.slice(1).filter((r) => r.prob >= ALT_MIN).map((r) => r.label),
   }))) : null;
 
+  const spelling = mode === "spell" && speller?.active && !t
+    ? tile({ label: speller.word, prob: speller.letters.at(-1).prob, alt: "spelling…", cls: "dim" })
+    : null;
   el.tiles.replaceChildren(...band.signs.map((s, i) => {
     const [first, second] = s.ranked;
     const used = alignment?.signs[i].used;
@@ -666,6 +803,7 @@ function renderBand() {
       },
     });
   }));
+  if (spelling) el.tiles.append(spelling);
 
   el.sentence.replaceChildren();
   el.sentence.dataset.state = "";
@@ -683,9 +821,13 @@ function renderBand() {
     el.sentence.textContent = "Translating…";
   } else {
     el.sentence.dataset.state = "placeholder";
-    el.sentence.textContent = band.signs.length
-      ? "Keep signing, or pause to translate."
-      : "Sign a word, pause, then sign the next. The English appears here.";
+    el.sentence.textContent = mode === "spell"
+      ? band.signs.length || speller?.active
+        ? "Lower your hands to finish a word. Pause to translate."
+        : "Spell a word letter by letter, then lower your hands. To repeat a letter, move your hand out of view in between."
+      : band.signs.length
+        ? "Keep signing, or pause to translate."
+        : "Sign a word, pause, then sign the next. The English appears here.";
   }
   el.translate.disabled = !band.signs.length || Boolean(t) || band.translating;
   el.clear.disabled = !band.signs.length || band.translating;
@@ -715,7 +857,7 @@ function renderWord() {
 function drawLinks(animate) {
   const svg = el.links;
   svg.replaceChildren();
-  if (mode !== "sentence" || !band.translation) return;
+  if (!buildsSentence() || !band.translation) return;
   // When the tiles wrap onto several rows (phones, long sentences) lines would cross
   // tiles and words; the order and the lighter added words still read without them.
   if (new Set([...el.tiles.children].map((t) => t.offsetTop)).size > 1) return;
@@ -772,7 +914,7 @@ async function translateSentence() {
     result = { sentence: labels.join(" "), glosses: labels.map(gloss).join(" "), source: "fallback", error: String(err) };
   }
   if (requestId !== translationRequestId) return;
-  if (generationAtStart !== sentenceGeneration || inputAtStart !== inputGeneration || mode !== "sentence") {
+  if (generationAtStart !== sentenceGeneration || inputAtStart !== inputGeneration || !buildsSentence()) {
     band.translating = false;
     renderBand();
     return;
@@ -824,6 +966,7 @@ el.clear.addEventListener("click", () => {
   sentenceGeneration++;
   translationRequestId++;
   translateAfterAI = null;
+  speller?.reset();
   band = { signs: [], translation: null, translating: false, lastSignAt: 0, word: null };
   renderBand();
 });
@@ -836,6 +979,8 @@ document.querySelectorAll('input[name="mode"]').forEach((input) =>
     translationRequestId++;
     translateAfterAI = null;
     currentWordSignId = null;
+    speller?.reset();
+    setStatus("");
     document.body.dataset.mode = mode;
     band = { signs: [], translation: null, translating: false, lastSignAt: 0, word: null };
     renderBand();
