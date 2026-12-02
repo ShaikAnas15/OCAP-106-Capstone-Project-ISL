@@ -1,0 +1,8 @@
+# Runtime dependencies for the ISL chat app on Streamlit Community Cloud.
+# Recognition runs in the browser (MediaPipe + ONNX), so torch/mediapipe/onnx
+# are NOT needed to serve the app — only the FastAPI server and Streamlit wrapper.
+
+streamlit>=1.36
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-dotenv>=1.0
