@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="96" height="96">
+  <title>ISL Chat — Shiva and Friend</title>
+  <defs>
+    <clipPath id="tile"><rect width="100" height="100" rx="22"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="100" height="100" fill="#4671b6"/>
+    <!-- Friend's bubble (left, deeper blue) -->
+    <g>
+      <path d="M14,38 C14,27 24,19 35,19 L52,19 C63,19 73,27 73,38 L73,50 C73,61 63,69 52,69 L40,69 L32,78 L33,69 C24,69 14,61 14,50 Z"
+            fill="#3a62a3"/>
+      <circle cx="30" cy="44" r="3.4" fill="#fff"/>
+      <circle cx="40" cy="44" r="3.4" fill="#fff"/>
+      <circle cx="50" cy="44" r="3.4" fill="#fff"/>
+    </g>
+    <!-- Shiva's bubble (right, white) overlapping -->
+    <g>
+      <path d="M42,58 C42,47 52,39 63,39 L80,39 C91,39 98,47 98,58 L98,70 C98,81 91,89 80,89 L68,89 L60,98 L61,89 C52,89 42,81 42,70 Z"
+            fill="#ffffff"/>
+      <circle cx="57" cy="64" r="3.4" fill="#4671b6"/>
+      <circle cx="67" cy="64" r="3.4" fill="#4671b6"/>
+      <circle cx="77" cy="64" r="3.4" fill="#4671b6"/>
+    </g>
+  </g>
+</svg>

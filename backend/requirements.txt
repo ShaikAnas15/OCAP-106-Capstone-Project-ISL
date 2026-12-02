@@ -1,0 +1,9 @@
+fastapi>=0.111
+uvicorn[standard]>=0.30
+scikit-learn>=1.4
+# scipy < 1.13 is built against NumPy 1.x and cannot be imported with NumPy 2,
+# which breaks sklearn (and therefore training) at import time.
+scipy>=1.13
+numpy>=1.26
+joblib>=1.3
+pillow>=11.0

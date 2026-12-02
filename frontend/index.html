@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ISL Chat — Sign Language Messaging</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">ISL</span>
+        <div class="brand-text">
+          <h1>Sign Language Chat</h1>
+          <p>Indian Sign Language &middot; camera &rarr; text &amp; audio</p>
+        </div>
+      </div>
+      <div class="pills">
+        <span class="pill" id="namePill" title="Click to change your name">you: —</span>
+        <span class="pill" id="connPill" data-state="off">connecting…</span>
+        <span class="pill" id="peerPill">online: 1</span>
+        <span class="pill" id="modelPill">model: …</span>
+        <span class="pill" id="aiPill" title="Sentence formation backend">ai: …</span>
+        <button class="ghost-btn" id="trainToggle" type="button">Train model</button>
+      </div>
+    </header>
+
+    <main class="log" id="log" aria-live="polite"></main>
+
+    <!-- Live signing dock: shown while the camera is on -->
+    <section class="camera-dock hidden" id="cameraDock">
+      <div class="video-wrap">
+        <video id="video" playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <span class="rec-badge hidden" id="recBadge">REC</span>
+      </div>
+      <div class="dock-side">
+        <div class="prediction">
+          <div class="prediction-row">
+            <span class="pred-label" id="predLabel">–</span>
+            <span class="pred-conf" id="predConf" title="Recent-frame agreement, not model accuracy">0/5</span>
+          </div>
+          <div class="bar"><div class="bar-fill" id="predBar"></div></div>
+          <div class="pred-top" id="predTop">Waiting for hands…</div>
+        </div>
+        <div class="sign-buffer">
+          <div class="buffer-head">Recognised signs</div>
+          <div class="chips" id="signChips"><span class="hint">press the camera button to start</span></div>
+        </div>
+        <button class="record-btn" id="recordBtn" type="button" disabled>Start recording</button>
+        <p class="dock-hint" id="dockHint" aria-live="polite">Show your hand to the camera</p>
+      </div>
+    </section>
+
+    <!-- Training panel: collect samples for new signs -->
+    <section class="train-panel hidden" id="trainPanel">
+      <div class="train-row">
+        <label for="labelInput">Sign label</label>
+        <input id="labelInput" type="text" maxlength="32" placeholder="e.g. A or hello" />
+        <label for="countInput">Samples</label>
+        <input id="countInput" type="number" min="5" max="200" value="24" />
+        <button class="ghost-btn primary" id="captureBtn" type="button">Capture</button>
+        <button class="ghost-btn" id="reloadBtn" type="button">Reload model</button>
+      </div>
+      <p class="train-status" id="trainStatus">Capture each label twice, changing hand angle or distance between takes; then run <code>python training/train.py</code> and reload the model.</p>
+      <div class="dataset" id="datasetStats"></div>
+    </section>
+
+    <footer class="composer">
+      <button class="icon-btn" id="cameraBtn" type="button" title="Open local camera" aria-label="Open local camera">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Zm8 3.2a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0 1.8a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4Z"/></svg>
+      </button>
+      <input id="textInput" type="text" placeholder="Type a message…" autocomplete="off" />
+      <button class="icon-btn" id="micBtn" type="button" title="Dictate a message" aria-label="Dictate a message">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Zm6 9a1 1 0 1 1 2 0 8 8 0 0 1-7 7.94V22a1 1 0 1 1-2 0v-2.06A8 8 0 0 1 4 12a1 1 0 1 1 2 0 6 6 0 0 0 12 0Z"/></svg>
+      </button>
+      <button class="send-btn" id="sendBtn" type="button">Send</button>
+    </footer>
+
+    <div class="options">
+      <label class="autospeak">
+        <input type="checkbox" id="autoSpeak" />
+        <span>Speak incoming messages aloud</span>
+      </label>
+      <label class="autospeak">
+        <input type="checkbox" id="aiPolish" checked />
+        <span>AI sentence formation (sign keywords &rarr; sentence, and back)</span>
+      </label>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="nameModal">
+    <div class="modal-card">
+      <h2>Who are you?</h2>
+      <p>Pick a name for this window. Use a different name in each window so the two users stay distinct.</p>
+      <input id="nameInput" type="text" maxlength="24" placeholder="e.g. Alice" autocomplete="off" />
+      <div class="modal-actions">
+        <button class="ghost-btn" id="nameCancel" type="button">Cancel</button>
+        <button class="send-btn" id="nameSave" type="button">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

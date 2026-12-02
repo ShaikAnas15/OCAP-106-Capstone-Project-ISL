@@ -1,0 +1,7 @@
+# Dependencies for the SSD sign-detector pipeline (ssd/).
+# The chat backend (backend/requirements.txt) does NOT need these - detect.py
+# talks to it over HTTP, so TensorFlow never runs inside the API process.
+tensorflow>=2.16
+opencv-python>=4.9
+numpy>=1.26
+scipy>=1.13

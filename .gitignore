@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Collected samples. ~70 MB, rebuilt from the raw image set with
+# training/extract_landmarks.py --per-class 600 --force
+training/dataset/*.csv
+
+# SSD dataset frames and captured data (large, regenerated locally)
+ssd/data/
+
+# The trained model IS committed so a fresh clone recognises signs without
+# retraining. Retrain with training/train.py to replace it.
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Secrets / local config (never commit)
+.env
+.env.*
+!.env.example
+data/
+*.pem
+*.key
