@@ -83,6 +83,7 @@
 
 /* ---------- composer ---------- */
 .chat-composer { display: flex; gap: 8px; }
+.chat-mic[aria-pressed="true"] { background: #c0392b; color: #fff; border-color: transparent; }
 .chat-composer input {
   flex: 1;
   height: 36px;

@@ -30,7 +30,7 @@ const el = {
   video: $("video"),
 };
 
-const USERS = ["Shiva", "Friend"];
+const USERS = ["Shiva", "Anas"];
 
 // Each window is one person: the ?user= param wins, else this window's last
 // choice (sessionStorage, so it is not shared with other windows), else Shiva.
@@ -118,10 +118,10 @@ function bubble(message) {
 
   const box = document.createElement("div");
   box.className = "chat-bubble";
-  if (message.kind === "sign") {
+  if (message.kind === "sign" || message.source === "voice") {
     const tag = document.createElement("span");
     tag.className = "chat-tag";
-    tag.textContent = "signed";
+    tag.textContent = message.kind === "sign" ? "signed" : "spoken";
     box.append(tag);
   }
   const text = document.createElement("span");
@@ -240,7 +240,7 @@ function applyIdentity() {
   const url = new URL(location.href);
   url.searchParams.set("user", me);
   history.replaceState(null, "", url);
-  el.openPeer.textContent = `Open ${me === "Shiva" ? "Friend’s" : "Shiva’s"} window`;
+  el.openPeer.textContent = `Open ${me === "Shiva" ? "Anas’s" : "Shiva’s"} window`;
 }
 
 for (const button of el.identityButtons) {
@@ -269,7 +269,7 @@ el.autosend.addEventListener("change", () => {
 });
 
 el.openPeer.addEventListener("click", () => {
-  const other = me === "Shiva" ? "Friend" : "Shiva";
+  const other = me === "Shiva" ? "Anas" : "Shiva";
   window.open(`${location.pathname}?user=${other}`, "_blank");
 });
 
@@ -288,15 +288,81 @@ el.clear.addEventListener("click", async () => {
 
 el.sendSign.addEventListener("click", sendStaged);
 
+let inputSource = "typed"; // "voice" when the text came from the microphone
+
 el.composer.addEventListener("submit", async (event) => {
   event.preventDefault();
   const text = el.input.value.trim();
   if (!text) return;
-  if (await send({ user: me, text, kind: "text", source: "typed" })) {
+  if (await send({ user: me, text, kind: "text", source: inputSource })) {
     el.input.value = "";
+    inputSource = "typed";
     el.input.focus();
   }
 });
+el.input.addEventListener("input", () => (inputSource = "typed"));
+
+// ---------- speak a message (speech to text) ----------
+// The hearing person can talk instead of typing; the other window shows the text
+// and reads it aloud. Uses the browser's speech recognition (Chrome and Edge).
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const mic = $("chat-mic");
+if (Recognition && mic) {
+  const recognition = new Recognition();
+  recognition.lang = "en-IN";
+  recognition.interimResults = true;
+  recognition.continuous = false;
+  let listening = false;
+  let finalText = "";
+
+  const setListening = (on) => {
+    listening = on;
+    mic.setAttribute("aria-pressed", String(on));
+    mic.title = on ? "Listening… click to stop" : "Speak a message";
+    el.input.placeholder = on ? "Listening…" : "Type a message…";
+  };
+
+  recognition.addEventListener("result", (event) => {
+    let interim = "";
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const part = event.results[i][0].transcript;
+      if (event.results[i].isFinal) finalText += part;
+      else interim += part;
+    }
+    el.input.value = (finalText + interim).trim();
+    inputSource = "voice";
+  });
+  recognition.addEventListener("end", () => {
+    setListening(false);
+    if (finalText.trim()) el.composer.requestSubmit(); // send what was said
+  });
+  recognition.addEventListener("error", (event) => {
+    setListening(false);
+    if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+      setError("Microphone access was blocked. Allow it in the browser's site settings.");
+    } else if (event.error !== "no-speech" && event.error !== "aborted") {
+      setError(`Speech recognition failed: ${event.error}`);
+    }
+  });
+
+  mic.hidden = false;
+  mic.addEventListener("click", () => {
+    if (listening) {
+      recognition.stop();
+      return;
+    }
+    setError("");
+    finalText = "";
+    el.input.value = "";
+    window.speechSynthesis?.cancel(); // don't transcribe our own read-aloud
+    try {
+      recognition.start();
+      setListening(true);
+    } catch {
+      /* already started */
+    }
+  });
+}
 
 // Recognised sentences from app.js: {sentence, glosses, labels, source}
 document.addEventListener("isl:sentence", (event) => {

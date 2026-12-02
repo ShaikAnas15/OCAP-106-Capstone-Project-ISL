@@ -72,11 +72,11 @@
 
     <section class="chat" aria-labelledby="h-chat">
       <div class="chat-head">
-        <h2 id="h-chat">ISL Chat <span>Shiva ↔ Friend</span></h2>
+        <h2 id="h-chat">ISL Chat <span>Shiva ↔ Anas</span></h2>
         <div class="chat-identity" id="chat-identity" role="group" aria-label="This window is">
           <span class="chat-identity-label">This window is</span>
           <button class="btn btn-quiet" type="button" data-user="Shiva">Shiva</button>
-          <button class="btn btn-quiet" type="button" data-user="Friend">Friend</button>
+          <button class="btn btn-quiet" type="button" data-user="Anas">Anas</button>
         </div>
       </div>
 
@@ -101,6 +101,7 @@
       <form class="chat-composer" id="chat-composer">
         <label class="visually-hidden" for="chat-input">Message</label>
         <input type="text" id="chat-input" placeholder="Type a message…" autocomplete="off" maxlength="2000">
+        <button class="btn chat-mic" type="button" id="chat-mic" title="Speak a message" aria-label="Speak a message" hidden>🎤</button>
         <button class="btn btn-primary" type="submit">Send</button>
       </form>
     </section>

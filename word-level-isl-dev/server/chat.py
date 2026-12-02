@@ -12,7 +12,7 @@ import threading
 import time
 from pathlib import Path
 
-USERS = ("Shiva", "Friend")
+USERS = ("Shiva", "Anas")
 MAX_MESSAGES = 500
 MAX_TEXT = 2000
 
@@ -109,4 +109,4 @@ class ChatStore:
 
     @staticmethod
     def peer_of(user: str) -> str:
-        return "Friend" if user == "Shiva" else "Shiva"
+        return "Anas" if user == "Shiva" else "Shiva"
